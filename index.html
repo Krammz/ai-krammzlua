@@ -177,26 +177,64 @@
         transform:translateX(-50%);overflow:hidden;border-radius:8px;
         box-shadow:0 12px 30px rgba(0,0,0,.45);
       }
-      .char-pose{position:absolute;inset:0;transform-origin:50% 88%;transition:transform 1.5s cubic-bezier(.34,1.25,.5,1)}
+      .char-pose{position:absolute;inset:0;transform-origin:50% 88%;transition:transform 2.4s cubic-bezier(.45,.05,.25,1)}
       /* Pose-pose santai pas lagi nggak ada yang nanya — diganti berkala sama JS */
-      .char-pose.pose-1{transform:rotate(-1.15deg) translate(-5px,1px)}
-      .char-pose.pose-2{transform:rotate(1.05deg) translate(5px,0)}
-      .char-pose.pose-3{transform:scale(1.028) translateY(-4px)}
-      .char-pose.pose-4{transform:rotate(-.55deg) translateY(2px) scale(.996)}
+      .char-pose.pose-1{transform:rotate(-.9deg) translate(-4px,1px)}
+      .char-pose.pose-2{transform:rotate(.85deg) translate(4px,0)}
+      .char-pose.pose-3{transform:scale(1.02) translateY(-3px)}
+      .char-pose.pose-4{transform:rotate(-.4deg) translateY(2px) scale(.997)}
       /* Pose mikir & ngomong menang dari pose santai */
-      .char-stage.thinking .char-pose{transform:rotate(1.7deg) translate(4px,-3px)}
-      .char-stage.speaking .char-pose{transform:scale(1.018) translateY(-2px)}
+      .char-stage.thinking .char-pose{transform:rotate(1.3deg) translate(3px,-2px)}
+      .char-stage.speaking .char-pose{transform:scale(1.012) translateY(-1px)}
       /* Lapisan gerak per-frame dari JS: napas, goyangan, denyut pas ngomong */
       .char-live{position:absolute;inset:0;transform-origin:50% 85%;will-change:transform}
       .char-live .char-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-      /* Mulut lip-sync: elips lembut tepat di mulut foto (48.9% / 25.5% dari foto),
-         membuka-menutup ngikutin irama suara — diatur JS tiap frame */
+      /* Lapisan potongan foto yang sama buat gerak per-bagian badan:
+         rambut bergoyang pelan sendiri, baju & bahu naik-turun ngikutin napas.
+         Keduanya pakai foto yang sama persis, dipotong pakai clip-path ngikutin
+         siluet rambut / garis bahu di foto, jadi geraknya tetap nyatu sama foto. */
+      .char-layer{
+        position:absolute;inset:0;pointer-events:none;
+        background-image:url(krammzlua-photo.jpg);background-size:100% 100%;background-repeat:no-repeat;
+      }
+      /* Rambut: sanggul, ahoge, poni, dan dua kunci rambut di samping wajah */
+      .char-hair{
+        clip-path:polygon(19% 3%,38% 1.2%,47% .4%,55% .4%,64% 3%,71% 8%,74% 16%,73% 28%,72% 40%,67% 43.5%,64% 30%,63% 23%,55% 21.5%,45% 22.5%,36% 22%,33% 26%,32% 36%,27% 39.5%,25% 28%,24% 20%,18% 14%);
+        transform-origin:50% 4%;
+        animation:hairSway 6.5s ease-in-out infinite alternate;
+      }
+      @keyframes hairSway{
+        from{transform:rotate(-.38deg) translateX(-1.1px)}
+        to{transform:rotate(.42deg) translateX(1.3px)}
+      }
+      /* Baju & bahu: napas halus dari garis bahu ke bawah */
+      .char-cloth{
+        clip-path:polygon(0% 100%,0% 38%,14% 33%,30% 30%,50% 28.6%,70% 30%,88% 34%,100% 40%,100% 100%);
+        transform-origin:50% 30%;
+        animation:clothBreath 3.9s ease-in-out infinite alternate;
+      }
+      @keyframes clothBreath{
+        from{transform:scale(1,1) translateY(0)}
+        to{transform:scale(1.004,1.013) translateY(-1.6px)}
+      }
+      /* Pas ngomong napasnya lebih cepat & rambutnya sedikit lebih semangat */
+      .char-stage.speaking .char-cloth{animation-duration:2.3s}
+      .char-stage.speaking .char-hair{animation-duration:4.6s}
+      .char-stage.thinking .char-hair{animation-duration:8.5s}
+      /* Mulut lip-sync: bentuknya ngikutin mulut asli di foto — kecil, agak
+         lonjong tegak, bibir bawah pink dan gigi atas putih kelihatan dikit.
+         Posisi diukur persis dari foto: tengahnya di 49.2% / 27.4% ukuran foto,
+         lebar ±14px dari 736px (±1.9%) — overlay-nya dibikin sedikit lebih
+         besar biar pas membuka bisa nutupin mulut asli dengan rapi.
+         Membuka-menutup ngikutin irama suara — diatur JS tiap frame. */
       .char-mouth{
-        position:absolute;left:48.9%;top:25.5%;width:3.6%;aspect-ratio:1.55;
-        transform:translate(-50%,-50%) scaleY(.22);
-        border-radius:50%;opacity:.3;pointer-events:none;
-        background:radial-gradient(ellipse at 50% 42%,#6e2430 0%,#9c3a48 52%,rgba(156,58,72,0) 80%);
-        filter:blur(.4px);
+        position:absolute;left:49.2%;top:27.4%;width:2.55%;aspect-ratio:.95;
+        transform:translate(-50%,-50%) scaleY(.5);
+        border-radius:50%;opacity:.25;pointer-events:none;
+        background:
+          radial-gradient(ellipse 64% 30% at 50% 15%,rgba(255,251,247,.95) 0 52%,rgba(255,251,247,0) 78%),
+          radial-gradient(ellipse at 50% 48%,#5d1f28 0%,#8e3542 56%,rgba(142,53,66,0) 84%);
+        filter:blur(.3px);
       }
       /* Gelembung teks ucapan: teks yang lagi diomongin Krammzlua muncul di sini */
       .speech-bubble{
@@ -374,6 +412,7 @@
         .msg{animation:none}.typing i{animation:none}.round-btn.recording,.big-btn.recording{animation:none}
         .char-stage .eq i,.speech-bubble .sb-caret{animation:none}
         .char-pose{transition:none}
+        .char-hair,.char-cloth{animation:none}
       }
     </style>
   </head>
@@ -438,6 +477,8 @@
               <div class="char-pose" id="charPose">
                 <div class="char-live" id="charLive">
                   <img class="char-img" src="krammzlua-photo.jpg" alt="Krammzlua, karakter anime cewe rambut perak berkacamata yang menjawab chat kamu" />
+                  <div class="char-layer char-cloth" aria-hidden="true"></div>
+                  <div class="char-layer char-hair" aria-hidden="true"></div>
                   <div class="char-mouth" id="charMouth" aria-hidden="true"></div>
                 </div>
               </div>
@@ -1509,11 +1550,17 @@
          Krammzlua sekarang tampil dari foto kiriman user (cewe anime rambut
          perak sanggul + kacamata, krammzlua-photo.jpg), menggantikan
          karakter 3D chibi lama. Fotonya dibuat hidup tanpa WebGL:
-         - MULUT lip-sync: elips lembut tepat di mulut foto (48.9% / 25.5%
-           dari ukuran foto) membuka-menutup ngikutin char3d.talking +
-           char3d.energy yang diisi onstart/onboundary TTS.
+         - MULUT lip-sync: bentuk kecil lonjong tegak persis di mulut foto
+           (tengah 49.2% / 27.4% dari ukuran foto, diukur dari fotonya)
+           membuka-menutup halus ngikutin char3d.talking + char3d.energy
+           yang diisi onstart/onboundary TTS. Pas diam, mulutnya balik ke
+           bentuk mulut asli di foto.
+         - RAMBUT & BAJU: lapisan potongan foto yang sama (clip-path ngikutin
+           siluet rambut & garis bahu) — rambut bergoyang pelan sendiri,
+           baju & bahu naik-turun ngikutin napas (CSS .char-hair/.char-cloth).
          - BADAN hidup kayak manusia: napas (skala + naik-turun halus),
-           goyangan pelan, dan ngikutin arah jari/mouse di panggung.
+           goyangan pelan, dan ngikutin arah jari/mouse di panggung —
+           semua geraknya dihaluskan pakai lerp biar nggak patah-patah.
          - POSE idle: pas lagi nggak ada yang nanya, pose badannya
            berganti-ganti tiap beberapa detik (miring kiri/kanan, mendekat,
            santai) — diatur kelas pose-* di CSS.
@@ -1541,9 +1588,10 @@
           if(char3d.state !== "idle" || document.hidden) return;
           poseIdx = (poseIdx + 1 + Math.floor(Math.random() * 2)) % 5;
           pose.className = "char-pose" + (poseIdx ? " pose-" + poseIdx : "");
-        }, 5200);
+        }, 6400);
 
         var last = performance.now(), mouthOpen = 0;
+        var smBob = 0, smSway = 0, smScale = 1.035; // keluaran yang dihaluskan
         function frame(now){
           requestAnimationFrame(frame);
           var dt = Math.min((now - last) / 1000, 0.05); last = now;
@@ -1553,30 +1601,38 @@
           var thinking = char3d.state === "thinking";
           char3d.energy = Math.max(0, char3d.energy - dt * 3.0);
 
-          // Lip-sync: target bukaan mulut dari irama kata yang lagi diucapkan
+          // Lip-sync: bukaan mulut dari irama suku kata — dua gelombang
+          // digabung biar ritmenya natural kayak orang ngomong, bukan
+          // getaran mekanis. Pas diam, mulut balik ke bentuk aslinya di foto.
           var target = 0;
           if(talking){
-            target = 0.25 + 0.75 * Math.abs(Math.sin(t * 15.5)) * (0.3 + char3d.energy);
+            var wob = 0.55 + 0.45 * Math.sin(t * 12.5) * Math.sin(t * 3.7 + 1.3);
+            target = 0.15 + char3d.energy * wob * 1.15;
             if(target > 1) target = 1;
           }
-          mouthOpen += (target - mouthOpen) * Math.min(1, dt * 26);
-          mouth.style.transform = "translate(-50%,-50%) scaleY(" + (0.22 + mouthOpen * 1.9).toFixed(3) + ") scaleX(" + (1 + mouthOpen * 0.18).toFixed(3) + ")";
-          mouth.style.opacity = (0.3 + mouthOpen * 0.68).toFixed(3);
+          mouthOpen += (target - mouthOpen) * Math.min(1, dt * 15);
+          mouth.style.transform = "translate(-50%,-50%) scaleY(" + (0.5 + mouthOpen * 1.05).toFixed(3) + ") scaleX(" + (1 - mouthOpen * 0.08).toFixed(3) + ")";
+          mouth.style.opacity = (0.25 + mouthOpen * 0.7).toFixed(3);
 
-          // Badan: napas + goyangan + ngikutin jari + denyut pas ngomong
+          // Badan: napas + goyangan + ngikutin jari + denyut pas ngomong,
+          // lalu dihaluskan sekali lagi pakai lerp biar geraknya lembut
           lookX += (lookTX - lookX) * Math.min(1, dt * 5);
           lookY += (lookTY - lookY) * Math.min(1, dt * 5);
-          var breath = Math.sin(t * 1.6);
-          var bobY = breath * 1.6 * calm
-            + (talking ? Math.sin(t * 9.5) * 1.7 * char3d.energy * calm : 0)
+          var breath = Math.sin(t * 1.45);
+          var bobY = breath * 1.5 * calm
+            + (talking ? Math.sin(t * 7.5) * 1.1 * char3d.energy * calm : 0)
             + (thinking ? Math.sin(t * 2.2) * 0.7 * calm : 0);
-          var swayR = (Math.sin(t * 0.7) * 0.32 + lookX * 0.55) * calm
-            + (talking ? Math.sin(t * 9.5) * 0.22 * char3d.energy * calm : 0);
-          var scale = 1.035 + breath * 0.006 * calm + (talking ? char3d.energy * 0.008 * calm : 0);
+          var swayR = (Math.sin(t * 0.7) * 0.3 + lookX * 0.5) * calm
+            + (talking ? Math.sin(t * 7.5) * 0.16 * char3d.energy * calm : 0);
+          var scale = 1.035 + breath * 0.005 * calm + (talking ? char3d.energy * 0.006 * calm : 0);
+          var k = Math.min(1, dt * 7);
+          smBob += (bobY - smBob) * k;
+          smSway += (swayR - smSway) * k;
+          smScale += (scale - smScale) * k;
           live.style.transform =
-            "translate(" + (lookX * 6 * calm).toFixed(2) + "px," + (bobY + lookY * 2.5 * calm).toFixed(2) + "px)" +
-            " rotate(" + swayR.toFixed(3) + "deg)" +
-            " scale(" + scale.toFixed(4) + ")";
+            "translate(" + (lookX * 6 * calm).toFixed(2) + "px," + (smBob + lookY * 2.5 * calm).toFixed(2) + "px)" +
+            " rotate(" + smSway.toFixed(3) + "deg)" +
+            " scale(" + smScale.toFixed(4) + ")";
         }
         requestAnimationFrame(frame);
       })();
